@@ -226,7 +226,7 @@ Lakehouse Intelligence is the analytics and dashboard layer of this product, not
 
 DataFabrica™ Lakehouse keeps every table on storage you own, in an open table format read through standard SQL, so by default your data stays inside your network and is never locked to one vendor; any connector to an outside service is off until you enable it. It is built for manufacturers in semiconductor equipment and parts supply, the defense supply chain, automotive, EV and battery, medical devices, and utilities and power. Syntrixia® is source-available (not open source) under the free Metrologia Syntrixia® License-to-Use. In short (the license text controls):
 
-- Eligibility: 100 to 3000 employees, counted together with all affiliates.
+- Eligibility: up to 3000 employees, counted together with all affiliates.
 - Free of charge: no license fee; support, maintenance, updates and training only under a separate written agreement.
 - On-premises only: run it on hardware you control at your own sites, never on public cloud or any third-party hosting.
 - Internal use only: no selling, sublicensing, lending, hosting for others or providing it as a service.
