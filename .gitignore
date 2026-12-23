@@ -1,0 +1,222 @@
+# >>> syntrixia-master-gitignore >>>
+# Copyright (c) 2024-2026 Metrologia, LLC. All Rights Reserved.
+# Fleet master .gitignore (D-GITIGNORE-MASTER). Maintained ONLY in
+# syntrixia-sdd/git-scripts/.gitignore and replicated into every syntrixia-* repo by
+# syntrixia-sdd/git-scripts/sync_master_gitignore.sh. Edit here, never in a repo copy:
+# lines between the markers are overwritten on every sync; repo-specific lines go BELOW the block.
+# Updated: 2026-10-17 - master built from the git_push_subrepo.sh default, the fleet-majority
+#   patterns, secret hygiene and the git-push cron-log lines.
+# Updated: 2026-10-24 - FIX-GITIGNORE-TESTS-TEMP-02 (master): tests/temp/ -> **/tests/temp/ (a middle slash anchored it to the repo root; nested dirs were not ignored).
+# Updated: 2026-10-24 - GIT-GITIGNORE-TESTS-TEMP-01 (master): tests/temp/ added (test-engineer temp artifacts).
+# Updated: 2026-10-24 - GIT-PURGE-CACHE-03 (master): /purge-backups/ added (purge_git_cache.sh backup bundles).
+# Updated: 2026-10-22 - GIT-PURGE-CACHE-01: scratch work dirs, DB/cache dumps, backup copies and agent
+#   work notes ignored (a 2.3 GB migration dump was committed in syntrixia-langfuse).
+# Updated: 2026-10-22 - GIT-PURGE-CACHE-02 (master): re-added *.bak-* and *-work.md (dropped in -01 on CR advice).
+
+# Secrets (never un-ignore: D-GITIGNORE-K3S-SECRETS option B)
+config/*.cfg
+docker_pat.cfg
+.env
+.env.*
+*.env
+!.env.example
+!*.env.example
+*.pem
+*.key
+id_rsa*
+id_ecdsa*
+id_ed25519*
+node-token
+k3s.yaml
+migration/server/node-token
+migration/config/k3s.yaml
+config/kubeconfig-k3s.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# ML/AI model directories (large)
+models/
+hub/
+Llama*/
+Qwen*/
+Mistral*/
+Phi*/
+Gemma*/
+Falcon*/
+Yi-*/
+DeepSeek*/
+CodeLlama*/
+Vicuna*/
+Alpaca*/
+WizardLM*/
+OpenHermes*/
+Orca*/
+Zephyr*/
+StableLM*/
+MPT-*/
+BLOOM*/
+OPT-*/
+GPT-*/
+gpt-*/
+openai-*/
+ollama/
+.ollama/
+whisper*/
+clip*/
+bert*/
+roberta*/
+t5-*/
+bart-*/
+
+# ML/AI model files (large)
+*.bin
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.h5
+*.pkl
+*.pickle
+*.model
+*.ckpt
+*.weights
+
+# Windows Zone.Identifier files
+*:Zone.Identifier
+
+# IDE and AI Agent Rules
+.idea/
+.vscode/
+.agent/
+.claude/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+logs/*.log
+logs/.git_push_cronjob.lock
+.work/
+
+# Temp, caches, backups
+*.tmp
+*.temp
+.cache/
+cache/
+.backups/
+deprecated/
+
+# Scratch work dirs (top-level only), DB/cache dumps
+/work/
+# git_purge_cache.sh pre-purge backup bundles live in <repo>/purge-backups/ (master 2026-10-24)
+/purge-backups/
+*.native
+*.rdb
+*.pgdump
+*.pgdump.sha256
+# Backup copies and agent work/checkpoint notes are local-only (master 2026-10-22); ignoring does not
+# untrack already-tracked files, only git_purge_cache.sh --apply does.
+*.bak-*
+*-work.md
+# test-engineer temporary files and artifacts; deleted after testing (master 2026-10-24)
+**/tests/temp/
+# <<< syntrixia-master-gitignore <<<
+
+# Host-local secret seed — auto-provisioned by lib/derive_secret.sh (Task #91).
+# Machine-local HKDF IKM; content MUST NEVER be committed (P-325 trust hierarchy).
+config/derive-seed.cfg
+.derive-seed.*
+
+# Backup/scratch artifacts — never track (purged 2026-07-12 per master approval)
+*.bak
+*.bak.*
+*.bak_*
+*~
+*.orig
+*.rej
+
+# Secret-hygiene: private keys in ANY form (2026-08-25, PR-AUTHORSHIP-IDENTITY.md).
+# The GitHub App identity that opens agent-authored PRs carries an RSA private key
+# (config/github-app-private-key.pem by default). `config/*.cfg` above did NOT cover
+# a .pem, so that key was committable by default — a plaintext RSA private key one
+# `git add -A` away from the remote. Sibling key extensions are covered in the same
+# pass rather than one incident at a time. Verified 2026-08-25: no file matching any
+# of these patterns exists in the tree, so nothing already tracked is affected.
+*.p12
+*.pfx
+id_rsa
+id_rsa.*
+id_ecdsa
+id_ed25519
+
+# Pre-check gate artefacts (2026-08-23, REQ-109/REQ-110). Produced by
+# scripts/run_precheck_gates.sh on every local or CI run:
+#   coverage.xml / .coverage  the diff-cover gate's measurement, regenerated each
+#                             run — the RATCHET value that must be reviewed lives
+#                             in config/ci-baselines/coverage.json and IS tracked
+#   mutants/                  mutmut's mutated source copy. The gate builds this
+#                             in a throwaway workspace under $TMPDIR precisely so
+#                             it never lands here; the pattern is a backstop for
+#                             anyone who runs `mutmut` by hand at the repo root
+coverage.xml
+.coverage
+.coverage.*
+mutants/
+.mutmut-cache
+
+# Secret-hygiene: never track plaintext credential files (2026-08-25 credential fleet sweep)
+/agent-skills/claude_code/.credentials.json
+
+# Test-run generated output (B17-1, 2026-09-20). tests/ was 10.9 GB of this repo's 11.6 GB —
+# timestamped Playwright UI-e2e run dirs (screenshots, .webm session recordings, network/trace
+# JSON, HTML reports) plus pytest's own cache, none of them source. Verified 2026-09-20: zero
+# files under either pattern were tracked, so this is a pure ignore-going-forward, not a rewrite.
+#   tests/ui/.artifacts/  UI-e2e run artifacts (tests/ui/conftest.py teardown hook writes here);
+#                         already covered by the local tests/ui/.gitignore, restated here so the
+#                         root file is the single source of truth if that nested file ever moves
+#   .pytest_cache/        pytest's cache dir, regenerated every run at any depth (repo root,
+#                         tests/unit/, tests/ui/, scripts/, lib/, ...) — was NOT previously ignored
+tests/ui/.artifacts/
+
+# Agent checkpoints (D-GITIGNORE-CHECKPOINTS)
+checkpoints/
+
+# Project files, not product (D-GITIGNORE-PROJECT-FILES)
+reports/
+*-DATA-USAGE-REPORT.md
+TOKEN-USAGE-*.md
+agent-skills/claude_code/state/subagent-usage.tsv
+
+# D-CHANGELOG-GITIGNORE
+*CHANGELOG.md
+*CHANGELOG.html
+
+# Marketing-only repo (master 2026-11-27, D-LTU-MARKETING-REPOS): ignore every file and directory,
+# except the five published files (LTU101 allowlist, master ruling 2026-12-20): .gitignore, README.md,
+# licenses/METROLOGIA-LICENSE.md, licenses/METROLOGIA-FREE-LICENSE.md, licenses/LICENSE-REQUEST.md
+# (matches push_product_repo.sh); everything else is local-only. Must stay the LAST block.
+/*
+!/.gitignore
+!/README.md
+!/licenses/
+/licenses/*
+!/licenses/METROLOGIA-LICENSE.md
+!/licenses/METROLOGIA-FREE-LICENSE.md
+!/licenses/LICENSE-REQUEST.md
